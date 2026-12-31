@@ -1,0 +1,1 @@
+{ "required": true, "package": "pl.wynos.customizer.mixin", "compatibilityLevel": "JAVA_21", "client": ["InGameHudMixin"], "injectors": { "defaultRequire": 1 } }

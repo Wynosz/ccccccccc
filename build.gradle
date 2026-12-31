@@ -1,0 +1,33 @@
+plugins { id 'fabric-loom' version '1.14-SNAPSHOT' }
+
+def mc = findProperty('mc') ?: '1.21.4'
+// version -> [yarn, fabric api, drawing code, keybind code]
+def table = [
+    '1.21.1' : ['1.21.1+build.3',  '0.116.4+1.21.1',  'v1211', 'old'],
+    '1.21.4' : ['1.21.4+build.8',  '0.119.2+1.21.4',  'v1214', 'old'],
+    '1.21.5' : ['1.21.5+build.1',  '0.128.2+1.21.5',  'v1214', 'old'],
+    '1.21.6' : ['1.21.6+build.1',  '0.128.2+1.21.6',  'v1216', 'old'],
+    '1.21.11': ['1.21.11+build.4', '0.141.3+1.21.11', 'v1216', 'new']
+]
+def (yarn, api, draw, keys) = table[mc]
+
+version = "1.0.0+${mc}"
+base.archivesName = 'customizer-crosshair'
+layout.buildDirectory = file("build/${mc}")
+
+sourceSets.main.java.srcDirs += ["compat/draw_${draw}", "compat/keys_${keys}"]
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    mappings "net.fabricmc:yarn:${yarn}:v2"
+    modImplementation "net.fabricmc:fabric-loader:0.18.4"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${api}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft', mc
+    filesMatching('fabric.mod.json') { expand(version: project.version, minecraft: mc) }
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
